@@ -102,19 +102,71 @@ const Exporter = {
   async copyCopyText() {
     const card = App.state.cards[App.state.currentIndex];
     if (!card) return;
-    const lines = [
-      `${card.title}`,
-      '',
-      ...(card.body ? [card.body] : []),
-      ...(card.facts && card.facts.length
-        ? ['', 'Datos:']
-        : []),
-      ...(card.facts || []).map((f) =>
-        typeof f === 'object' ? `• ${f.label}: ${f.value}` : `• ${f}`
-      ),
-      ...(card.location ? ['', `📍 ${card.location}`] : []),
-      ...(card.source ? [`Fuente: ${card.source}`] : []),
-    ];
+    const destination = App.state.destination || '';
+
+    const lines = [];
+
+    if (card.title) {
+      lines.push(`✈️ ${card.title}`);
+    }
+
+    if (card.body) {
+      lines.push('');
+      lines.push(card.body.length > 200 ? card.body.slice(0, 197) + '...' : card.body);
+    }
+
+    if (card.facts && card.facts.length) {
+      lines.push('');
+      const factsSlice = card.facts.slice(0, 5);
+      for (const f of factsSlice) {
+        if (typeof f === 'object' && f !== null) {
+          const label = f.label || '';
+          const value = f.value || '';
+          lines.push(label ? `▸ ${label}: ${value}` : `▸ ${value}`);
+        } else {
+          lines.push(`▸ ${f}`);
+        }
+      }
+    }
+
+    if (card.question && card.answer) {
+      lines.push('');
+      lines.push(`❓ ${card.question}`);
+      lines.push(`✅ ${card.answer}`);
+    }
+
+    if (card.myth && card.reality) {
+      lines.push('');
+      lines.push(`🚫 Mito: ${card.myth}`);
+      lines.push(`💡 Realidad: ${card.reality}`);
+    }
+
+    if (card.location || destination) {
+      lines.push('');
+      lines.push(`📍 ${card.location || destination}`);
+    }
+
+    if (card.altitude) {
+      lines.push(`⛰️ ${card.altitude}`);
+    }
+
+    if (card.source) {
+      lines.push(`ℹ️ Fuente: ${card.source}`);
+    }
+
+    const hashtags = ['#TripCanvas'];
+    if (destination) {
+      const tag = destination.replace(/\s+/g, '').replace(/[^a-zA-Z0-9]/g, '');
+      if (tag) hashtags.push(`#${tag}`);
+    }
+    if (card.type) {
+      const typeTag = card.type.replace(/_/g, '');
+      hashtags.push(`#${typeTag}`);
+    }
+    hashtags.push('#TravelContent', '#Viajes');
+    lines.push('');
+    lines.push(hashtags.join(' '));
+
     const text = lines.join('\n');
     try {
       await navigator.clipboard.writeText(text);

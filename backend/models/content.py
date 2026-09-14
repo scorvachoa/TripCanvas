@@ -12,11 +12,19 @@ Fact = Union[str, FactItem]
 
 
 def _coerce_fact(v: Any) -> Fact:
-    """Convierte un valor crudo a un Fact válido (str o FactItem)."""
+    """Convierte un valor crudo a un Fact válido (str o FactItem).
+
+    Los strings se mantienen como strings. Los dicts solo se convierten
+    a FactItem si tienen un campo 'value' con contenido.
+    """
     if isinstance(v, str):
         return v
     if isinstance(v, dict):
-        return FactItem(**v)
+        if v.get("value"):
+            return FactItem(**v)
+        if v.get("label"):
+            return FactItem(label=v["label"], value=v.get("value", ""))
+        return str(v.get("value", v.get("label", str(v))))
     if isinstance(v, FactItem):
         return v
     return str(v)

@@ -80,7 +80,11 @@ def _css(value) -> str:
 def _render_facts_list(facts) -> str:
     items = []
     for i, fact in enumerate(facts or []):
-        items.append(f"<li><span class='fact-num'>{i + 1}</span><span data-field='FACT_{i}'>{_esc(fact)}</span></li>")
+        if isinstance(fact, FactItem):
+            text = f"{fact.label}: {fact.value}" if fact.label else fact.value
+        else:
+            text = str(fact)
+        items.append(f"<li><span class='fact-num'>{i + 1}</span><span data-field='FACT_{i}'>{_esc(text)}</span></li>")
     return "\n".join(items)
 
 
@@ -88,10 +92,15 @@ def _render_facts_label_value(facts) -> str:
     rows = []
     for i, fact in enumerate(facts or []):
         if isinstance(fact, FactItem):
-            rows.append(
-                f"<li class='fv-row'><span class='fv-label' data-field='FACT_LABEL_{i}'>{_esc(fact.label)}</span>"
-                f"<span class='fv-value' data-field='FACT_{i}'>{_esc(fact.value)}</span></li>"
-            )
+            if fact.label:
+                rows.append(
+                    f"<li class='fv-row'><span class='fv-label' data-field='FACT_LABEL_{i}'>{_esc(fact.label)}</span>"
+                    f"<span class='fv-value' data-field='FACT_{i}'>{_esc(fact.value)}</span></li>"
+                )
+            else:
+                rows.append(
+                    f"<li class='fv-row'><span class='fv-value' data-field='FACT_{i}'>{_esc(fact.value)}</span></li>"
+                )
         else:
             rows.append(
                 f"<li class='fv-row'><span class='fv-value' data-field='FACT_{i}'>{_esc(fact)}</span></li>"
@@ -126,10 +135,10 @@ def _render_items(items) -> str:
 
 def _tokens(card: Card, destination: str, design: dict) -> dict[str, str]:
     extra = card.extra or {}
-    facts_type = "label_value" if (card.facts and isinstance(card.facts[0], dict)) else "list"
+    has_label_value = card.facts and isinstance(card.facts[0], FactItem) and card.facts[0].label
     facts_html = (
         _render_facts_label_value(card.facts)
-        if facts_type == "label_value"
+        if has_label_value
         else _render_facts_list(card.facts)
     )
 
@@ -376,8 +385,11 @@ def _build_copy_text(cards: list[Card], destination: str) -> str:
         if card.facts:
             lines.append("Datos:")
             for fact in card.facts:
-                if isinstance(fact, dict):
-                    lines.append(f"  • {fact.get('label', '')}: {fact.get('value', '')}")
+                if isinstance(fact, FactItem):
+                    if fact.label:
+                        lines.append(f"  • {fact.label}: {fact.value}")
+                    else:
+                        lines.append(f"  • {fact.value}")
                 else:
                     lines.append(f"  • {fact}")
         if card.question:
