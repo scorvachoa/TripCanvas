@@ -58,7 +58,8 @@ const Generator = {
     const template = document.getElementById('qg-template').value;
     const count = Math.min(Math.max(parseInt(document.getElementById('qg-count').value || '5', 10), 1), 20);
     const language = document.getElementById('qg-language').value;
-    this.generate(dest, template, count, language, false, 'quick-gen-status', 'btn-quick-generate');
+    const withImages = this.checked('qg-with-images', true);
+    this.generate(dest, template, count, language, withImages, 'quick-gen-status', 'btn-quick-generate');
   },
 
   runCreateGenerate() {
@@ -66,7 +67,8 @@ const Generator = {
     const template = document.getElementById('c-template').value;
     const count = Math.min(Math.max(parseInt(document.getElementById('c-count').value || '5', 10), 1), 20);
     const language = document.getElementById('c-language').value;
-    this.generate(dest, template, count, language, false, 'create-status', 'btn-create-generate');
+    const withImages = this.checked('c-with-images', true);
+    this.generate(dest, template, count, language, withImages, 'create-status', 'btn-create-generate');
   },
 
   checked(id, defaultValue) {
